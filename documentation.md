@@ -1,381 +1,196 @@
-# Venue Info Bot - Technical Documentation
+# Venue Bot Documentation
 
-## Table of Contents
+## Overview
 
-1. [Architecture Overview](#architecture-overview)
-2. [Application Structure](#application-structure)
-3. [API Documentation](#api-documentation)
-4. [Data Models](#data-models)
-5. [Intent Detection System](#intent-detection-system)
-6. [Frontend Architecture](#frontend-architecture)
-7. [Configuration](#configuration)
-8. [Error Handling](#error-handling)
-9. [Performance Considerations](#performance-considerations)
-10. [Testing](#testing)
+The Venue Bot is a comprehensive API for venue information and event planning. It integrates AI-powered chat capabilities with practical calculation tools to assist event planners.
 
-## Architecture Overview
+## Architecture
 
-The Venue Info Bot is built using a modular Flask application architecture with clear separation of concerns:
+The application consists of:
+- **Backend**: FastAPI server handling API requests
+- **AI Integration**: Ollama for natural language processing, Scaledown for text compression
+- **Frontend**: HTML/CSS/JavaScript interface
+- **Data**: JSON-based venue database
 
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Frontend      │    │   Flask App     │    │   Data Layer    │
-│   (HTML/CSS/JS) │◄──►│   (Routes &     │◄──►│   (JSON Files)  │
-│                 │    │    Services)    │    │                 │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-```
+## API Reference
 
-### Key Components:
+### Chat Endpoint
 
-- **Flask Application**: Web framework handling HTTP requests and responses
-- **Intent Detection**: Natural language processing to understand user queries
-- **Data Layer**: JSON-based data storage for venue information
-- **Frontend**: Single-page application with real-time chat interface
-- **Services Layer**: Business logic for response generation
+**POST /chat**
 
-## Application Structure
+Interact with the AI venue assistant.
 
-### Core Modules
-
-#### `app/__init__.py`
-Flask application factory pattern implementation:
-```python
-def create_app():
-    app = Flask(__name__,
-                template_folder="templates",
-                static_folder="../static")
-    app.register_blueprint(main)
-    return app
-```
-
-#### `app/routes.py`
-HTTP route definitions and request handling:
-- `GET /`: Serves the main chat interface
-- `POST /chat`: Processes chat messages and returns bot responses
-
-#### `app/services.py`
-Core business logic containing:
-- `generate_response()`: Main response generation function
-- `detect_venue()`: Venue identification from user queries
-
-#### `app/intents.py`
-Intent classification system mapping user queries to predefined categories:
-- capacity, pricing, amenities, parking, booking, cancellation
-
-#### `app/data_loader.py`
-Data access layer for loading venue information from JSON files.
-
-### Data Flow
-
-1. User submits query via frontend
-2. Flask route receives POST request
-3. Intent detection analyzes the message
-4. Venue detection identifies relevant venue
-5. Response generation creates appropriate reply
-6. JSON response sent back to frontend
-7. Frontend updates chat interface
-
-## API Documentation
-
-### Endpoints
-
-#### GET /
-**Description**: Serves the main chat interface
-**Response**: HTML page with chat interface
-**Content-Type**: text/html
-
-#### POST /chat
-**Description**: Processes user chat messages and returns bot responses
-**Request Body**:
+**Request Body:**
 ```json
 {
-  "message": "What's the capacity of Grand Ballroom?"
-}
-```
-**Response**:
-```json
-{
-  "response": "Grand Ballroom Capacity:\nTheater: 400\nBanquet: 250"
-}
-```
-**Content-Type**: application/json
-**Status Codes**:
-- 200: Success
-- 400: Bad request (missing message)
-- 500: Internal server error
-
-### Request/Response Examples
-
-**Capacity Query**:
-```bash
-curl -X POST http://localhost:5000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "capacity of Grand Ballroom"}'
-```
-
-**Response**:
-```json
-{
-  "response": "Grand Ballroom Capacity:\nTheater: 400\nBanquet: 250"
+  "question": "string"
 }
 ```
 
-## Data Models
+**Response:**
+```json
+{
+  "response": "string"
+}
+```
 
-### Venue Data Structure
+### Capacity Calculation
 
-The venue data is stored in `data/venues.json` with the following schema:
+**POST /calculate-capacity**
+
+Calculate venue capacity and utilization.
+
+**Request Body:**
+```json
+{
+  "venue": "string",
+  "guests": "integer"
+}
+```
+
+**Response:**
+```json
+{
+  "recommended_hall": "string",
+  "capacity": "integer",
+  "utilization_percent": "number",
+  "safety_warning": "string"
+}
+```
+
+### Price Estimation
+
+**POST /estimate-price**
+
+Estimate total event cost.
+
+**Request Body:**
+```json
+{
+  "venue": "string",
+  "guests": "integer",
+  "addons": ["string"],
+  "is_weekend": "boolean",
+  "early_booking": "boolean"
+}
+```
+
+**Response:**
+```json
+{
+  "breakdown": {
+    "base_hall_price": "number",
+    "catering": "number",
+    "addons": "number",
+    "multipliers_applied": "number",
+    "discounts_applied": "number",
+    "subtotal": "number",
+    "tax": "number",
+    "service_fee": "number",
+    "total": "number"
+  }
+}
+```
+
+### Event Optimization
+
+**POST /optimize-event**
+
+Find optimal venues based on constraints.
+
+**Request Body:**
+```json
+{
+  "budget": "number",
+  "guests": "integer",
+  "event_type": "string"
+}
+```
+
+**Response:**
+```json
+{
+  "summary": "string",
+  "options": [
+    {
+      "name": "string",
+      "estimated_cost": "number"
+    }
+  ]
+}
+```
+
+### Metrics
+
+**GET /metrics**
+
+Retrieve performance metrics.
+
+**Response:**
+```json
+{
+  "total_inquiries": "integer",
+  "avg_response_time": "number",
+  "conversion_rate": "number",
+  "estimated_revenue": "number",
+  "sales_time_saved": "number"
+}
+```
+
+## Data Structure
+
+The venue data is stored in `data.json` with the following structure:
 
 ```json
 {
   "venues": [
     {
       "name": "string",
-      "capacity": {
-        "theater": "number",
-        "banquet": "number"
+      "sqft": "number",
+      "base_price": "number",
+      "catering_per_plate": "number",
+      "av_addons": {
+        "addon_name": "number"
       },
-      "amenities": ["string"],
-      "parking": "number",
-      "rental": {
-        "weekday": "number",
+      "multipliers": {
         "weekend": "number"
+      },
+      "discounts": {
+        "early_booking": "number",
+        "bulk_guests": "number"
       }
     }
   ],
-  "booking_policy": {
-    "steps": ["string"]
+  "sqft_per_person": "number",
+  "pricing_rules": {
+    "tax_rate": "number",
+    "service_fee": "number"
   }
 }
 ```
 
-### Venue Object Properties
+## Environment Variables
 
-| Property | Type | Description |
-|----------|------|-------------|
-| name | string | Venue name |
-| capacity.theater | number | Theater-style seating capacity |
-| capacity.banquet | number | Banquet-style seating capacity |
-| amenities | array | List of available amenities |
-| parking | number | Number of parking spaces |
-| rental.weekday | number | Hourly weekday rental rate (₹) |
-| rental.weekend | number | Hourly weekend rental rate (₹) |
-
-## Intent Detection System
-
-### Supported Intents
-
-| Intent | Keywords | Response Type |
-|--------|----------|---------------|
-| capacity | capacity | Venue capacity information |
-| pricing | price, cost | Rental pricing details |
-| amenities | amenities, facilities | Available amenities list |
-| parking | parking | Parking availability |
-| booking | book | Booking process steps |
-| cancellation | cancel | Cancellation policy |
-| general | * | Default help message |
-
-### Detection Logic
-
-The intent detection uses simple keyword matching:
-
-```python
-def detect_intent(query):
-    query = query.lower()
-
-    if "capacity" in query:
-        return "capacity"
-    elif "price" in query or "cost" in query:
-        return "pricing"
-    # ... additional checks
-```
-
-### Venue Detection
-
-Venue identification uses word matching against venue names:
-
-```python
-def detect_venue(query, venues):
-    query = query.lower()
-    for venue in venues:
-        if any(word in query for word in venue["name"].lower().split()):
-            return venue
-    return venues[0]  # Default to first venue
-```
-
-## Frontend Architecture
-
-### Technologies
-- **HTML5**: Semantic markup
-- **CSS3**: Modern styling with flexbox and gradients
-- **Vanilla JavaScript**: DOM manipulation and API calls
-
-### Key Components
-
-#### Chat Interface
-- Message display area (`#messages`)
-- Input field with send button
-- Real-time message updates
-
-#### JavaScript Functionality
-```javascript
-function send() {
-    const message = document.getElementById("input").value;
-
-    // Display user message
-    document.getElementById("messages").innerHTML +=
-        `<div class='user'>${message}</div>`;
-
-    // Send to API
-    fetch("/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message })
-    })
-    .then(res => res.json())
-    .then(data => {
-        // Display bot response
-        document.getElementById("messages").innerHTML +=
-            `<div class='bot'>${data.response.replace(/\n/g, "<br>")}</div>`;
-    });
-}
-```
-
-### Styling Features
-- Responsive design
-- Gradient backgrounds
-- Message bubbles with different styles for user/bot
-- Smooth scrolling message area
-
-## Configuration
-
-### Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| SECRET_KEY | "dev_key" | Flask secret key for sessions |
-| DATA_PATH | "data/venues.json" | Path to venue data file |
-
-### Flask Configuration
-
-The application uses a simple configuration class:
-
-```python
-class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev_key")
-    DATA_PATH = os.getenv("DATA_PATH", "data/venues.json")
-```
+- `OLLAMA_BASE_URL`: URL for Ollama API (default: http://localhost:11434)
+- `SCALEDOWN_API_KEY`: API key for Scaledown text compression service
 
 ## Error Handling
 
-### Application-Level Errors
-
-- **Invalid JSON**: Returns 400 Bad Request
-- **Missing message field**: Returns 400 Bad Request
-- **File not found**: Returns 500 Internal Server Error
-- **JSON parsing errors**: Returns 500 Internal Server Error
-
-### Frontend Error Handling
-
-- Network errors are not explicitly handled
-- Invalid responses may cause JavaScript errors
-- No offline functionality
-
-### Data Validation
-
-- Basic input sanitization through intent detection
-- No advanced validation of venue data
-- Assumes JSON structure is correct
+The API returns standard HTTP status codes:
+- 200: Success
+- 404: Venue not found
+- 500: Internal server error
 
 ## Performance Considerations
 
-### Current Limitations
-
-1. **Data Loading**: JSON file loaded on every request
-2. **Intent Detection**: Simple keyword matching, no ML/AI
-3. **No Caching**: No response caching mechanism
-4. **Single-threaded**: Flask development server limitations
-
-### Optimization Opportunities
-
-1. **Data Caching**: Load venue data once at startup
-2. **Advanced NLP**: Implement more sophisticated intent detection
-3. **Database**: Migrate from JSON to proper database
-4. **Response Caching**: Cache common responses
-5. **Async Processing**: Handle multiple concurrent requests
-
-### Scalability
-
-- Current implementation suitable for low-traffic applications
-- For high traffic, consider:
-  - Load balancer
-  - Database migration
-  - Caching layer (Redis)
-  - Message queue for processing
-
-## Testing
-
-### Manual Testing
-
-Test the following scenarios:
-1. Capacity queries for each venue
-2. Pricing inquiries
-3. Amenities questions
-4. Parking availability
-5. Booking process
-6. Cancellation policy
-7. Invalid/unknown queries
-
-### API Testing
-
-Use tools like Postman or curl to test endpoints:
-
-```bash
-# Test capacity query
-curl -X POST http://localhost:5000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "capacity"}'
-
-# Test empty message
-curl -X POST http://localhost:5000/chat \
-  -H "Content-Type: application/json" \
-  -d '{}'
-```
-
-### Unit Testing Structure
-
-Recommended test structure:
-```
-tests/
-├── test_intents.py
-├── test_services.py
-├── test_routes.py
-└── test_data_loader.py
-```
-
-Example test for intent detection:
-```python
-def test_capacity_intent():
-    assert detect_intent("What's the capacity?") == "capacity"
-    assert detect_intent("How many people fit?") == "capacity"
-```
+- AI responses are cached and compressed using Scaledown
+- Metrics tracking for response times and usage
+- CORS enabled for web interface integration
 
 ## Future Enhancements
 
-### Short-term
-- Add more sophisticated intent detection
-- Implement response caching
-- Add input validation
-- Improve error handling
-
-### Long-term
-- Database integration
-- User authentication
-- Multi-language support
-- Advanced NLP with machine learning
-- Voice interface
-- Mobile application
-
----
-
-*Last updated: February 20, 2026*</content>
+- User authentication and session management
+- Database integration for persistent data
+- Advanced AI models for better recommendations
+- Real-time availability checking
+- Payment integration
