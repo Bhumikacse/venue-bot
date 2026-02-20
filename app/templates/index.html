@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Venue Info Bot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<div class="chatbox">
+    <h2>Venue Info Bot</h2>
+    <div id="messages"></div>
+    <div class="input-area">
+        <input id="input" placeholder="Ask about venues..." />
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+function send() {
+    const input = document.getElementById("input");
+    const message = input.value;
+    input.value = "";
+
+    document.getElementById("messages").innerHTML +=
+        `<div class='user'>${message}</div>`;
+
+    fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("messages").innerHTML +=
+            `<div class='bot'>${data.response.replace(/\n/g, "<br>")}</div>`;
+    });
+}
+document.getElementById("input")
+    .addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            send();
+        }
+    });
+</script>
+</body>
+</html>

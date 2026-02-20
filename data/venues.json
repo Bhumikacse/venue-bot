@@ -1,0 +1,34 @@
+{
+  "venues": [
+    {
+      "name": "Grand Ballroom",
+      "capacity": { "theater": 400, "banquet": 250 },
+      "amenities": ["LED Wall", "Projector", "WiFi"],
+      "parking": 120,
+      "rental": { "weekday": 3000, "weekend": 4000 }
+    },
+    {
+      "name": "Skyline Terrace",
+      "capacity": { "theater": 200, "banquet": 150 },
+      "amenities": ["Open Air", "DJ Booth", "Lighting"],
+      "parking": 80,
+      "rental": { "weekday": 2000, "weekend": 2800 }
+    },
+    {
+      "name": "Executive Conference Hall",
+      "capacity": { "theater": 120, "banquet": 80 },
+      "amenities": ["Projector", "Video Conferencing", "WiFi"],
+      "parking": 40,
+      "rental": { "weekday": 1500, "weekend": 2000 }
+    }
+  ],
+  "booking_policy": {
+    "steps": [
+      "Submit inquiry form",
+      "Check availability",
+      "Receive quotation",
+      "Pay 30% advance",
+      "Sign agreement"
+    ]
+  }
+}
